@@ -1,17 +1,6 @@
 import { Button, Image, Space, Tag } from "antd";
 import { REQUEST_STATUS, REQUEST_STATUS_META } from "./requestStatus";
-
-const toImageUrl = (path) => {
-  if (!path) {
-    return path;
-  }
-
-  if (path.startsWith("http")) {
-    return path;
-  }
-
-  return `http://localhost:5000${path}`;
-};
+import toAssetUrl from "../../../utils/toAssetUrl";
 
 const renderStatus = (status) => {
   const current = REQUEST_STATUS_META[status] || {
@@ -28,7 +17,9 @@ export const createRequestTableColumns = ({ onUpdate }) => [
     dataIndex: "request_type",
     key: "request_type",
     render: (requestType) =>
-      requestType === "user_verification" ? "User Verification" : "Provider Request",
+      requestType === "user_verification"
+        ? "User Verification"
+        : "Provider Request",
   },
   {
     title: "First Name",
@@ -68,7 +59,7 @@ export const createRequestTableColumns = ({ onUpdate }) => [
 
       return (
         <Image
-          src={toImageUrl(image)}
+          src={toAssetUrl(image)}
           alt="Requested parking space"
           width={72}
           height={72}
@@ -88,7 +79,7 @@ export const createRequestTableColumns = ({ onUpdate }) => [
 
       return (
         <Image
-          src={toImageUrl(image)}
+          src={toAssetUrl(image)}
           alt="Front ID"
           width={72}
           height={72}
@@ -108,7 +99,7 @@ export const createRequestTableColumns = ({ onUpdate }) => [
 
       return (
         <Image
-          src={toImageUrl(image)}
+          src={toAssetUrl(image)}
           alt="Back ID"
           width={72}
           height={72}
@@ -121,7 +112,35 @@ export const createRequestTableColumns = ({ onUpdate }) => [
     title: "Actions",
     key: "actions",
     render: (_, record) => {
-      if (record.status !== REQUEST_STATUS.pending) {
+      const handleUpdate = (status) => {
+        onUpdate(record.id, status);
+      };
+
+      if (record.status === REQUEST_STATUS.approved) {
+        return (
+          <Button
+            danger
+            onClick={() => handleUpdate(REQUEST_STATUS.disabled)}
+            size="small"
+          >
+            Disable
+          </Button>
+        );
+      }
+
+      if (record.status === REQUEST_STATUS.disabled) {
+        return (
+          <Button
+            type="primary"
+            onClick={() => handleUpdate(REQUEST_STATUS.approved)}
+            size="small"
+          >
+            Approve
+          </Button>
+        );
+      }
+
+      if (record.status === REQUEST_STATUS.rejected) {
         return null;
       }
 
@@ -129,14 +148,14 @@ export const createRequestTableColumns = ({ onUpdate }) => [
         <Space>
           <Button
             type="primary"
-            onClick={() => onUpdate(record.id, REQUEST_STATUS.approved)}
+            onClick={() => handleUpdate(REQUEST_STATUS.approved)}
             size="small"
           >
             Approve
           </Button>
           <Button
             danger
-            onClick={() => onUpdate(record.id, REQUEST_STATUS.rejected)}
+            onClick={() => handleUpdate(REQUEST_STATUS.rejected)}
             size="small"
           >
             Reject

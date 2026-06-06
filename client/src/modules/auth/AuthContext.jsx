@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getUserById } from "../users/controllers/userService";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { getCurrentUser, logoutUser } from "./controllers/authService";
 
 const AUTH_STORAGE_KEY = "park_auth_user";
 
@@ -19,24 +19,29 @@ export const AuthProvider = ({ children }) => {
     }
   }, [currentUser]);
 
-  const refreshCurrentUser = async () => {
-    if (!currentUser?.id) {
-      return null;
-    }
-
+  const refreshCurrentUser = useCallback(async () => {
     try {
-      const response = await getUserById(currentUser.id);
-      setCurrentUser(response.data);
-      return response.data;
+      const response = await getCurrentUser();
+      setCurrentUser(response.data.user);
+      return response.data.user;
     } catch (error) {
       console.error(error);
+      setCurrentUser(null);
       return null;
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (currentUser?.id) {
-      refreshCurrentUser();
+    refreshCurrentUser();
+  }, [refreshCurrentUser]);
+
+  const logout = useCallback(async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setCurrentUser(null);
     }
   }, []);
 
@@ -45,10 +50,10 @@ export const AuthProvider = ({ children }) => {
       currentUser,
       isAuthenticated: Boolean(currentUser),
       login: (user) => setCurrentUser(user),
-      logout: () => setCurrentUser(null),
+      logout,
       refreshCurrentUser,
     }),
-    [currentUser],
+    [currentUser, logout, refreshCurrentUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

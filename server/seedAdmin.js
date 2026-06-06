@@ -1,5 +1,6 @@
 const User = require("./models/User");
 const { hashPassword } = require("./utils/password");
+const { v4: uuidv4 } = require("uuid");
 
 const seedAdmin = async () => {
   const adminEmail = "admin@park.local";
@@ -15,11 +16,12 @@ const seedAdmin = async () => {
   }
 
   await User.create({
+    id: uuidv4(),
     first_name: "System",
     last_name: "Admin",
     phone_number: "09170000001",
     email: adminEmail,
-    password: hashPassword("admin123"),
+    password: await hashPassword("admin123"),
     user_type_id: 1,
     is_verified: true,
   });

@@ -1,17 +1,6 @@
 import { Button, Image, Popconfirm, Space, Table, Tag, Tooltip } from "antd";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-
-const toImageUrl = (path) => {
-  if (!path) {
-    return path;
-  }
-
-  if (path.startsWith("http")) {
-    return path;
-  }
-
-  return `http://localhost:5000${path}`;
-};
+import toAssetUrl from "../../../utils/toAssetUrl";
 
 const createColumns = ({
   onEdit,
@@ -52,7 +41,7 @@ const createColumns = ({
 
       return (
         <Image
-          src={toImageUrl(firstImage)}
+          src={toAssetUrl(firstImage)}
           alt="Parking space"
           width={72}
           height={72}
@@ -82,7 +71,7 @@ const createColumns = ({
         <Tag color="red">FULL</Tag>
       ),
   },
-  ...((showActions || showViewAction || showAvailAction)
+  ...(showActions || showViewAction || showAvailAction
     ? [
         {
           title: "Actions",

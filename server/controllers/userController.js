@@ -2,6 +2,7 @@ const User = require("../models/User");
 const { createProviderRequest } = require("./requestController");
 const { hashPassword } = require("../utils/password");
 const sanitizeUser = require("../utils/sanitizeUser");
+const { v4: uuidv4 } = require("uuid");
 
 const getUsers = async (_req, res) => {
   try {
@@ -45,11 +46,12 @@ const createUser = async (req, res) => {
     }
 
     const newUser = await User.create({
+      id: uuidv4(),
       first_name,
       last_name,
       phone_number,
       email,
-      password: hashPassword(password),
+      password: await hashPassword(password),
       user_type_id: user_type_id || 3,
       is_verified: is_verified === true || is_verified === "true",
     });

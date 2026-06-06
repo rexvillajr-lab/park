@@ -2,18 +2,7 @@ import { Button, Form, Image, Input, InputNumber, Upload } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import ParkingSpaceMapPicker from "./ParkingSpaceMapPicker";
-
-const toImagePreview = (path) => {
-  if (!path) {
-    return path;
-  }
-
-  if (path.startsWith("blob:") || path.startsWith("http")) {
-    return path;
-  }
-
-  return `http://localhost:5000${path}`;
-};
+import toAssetUrl from "../../../utils/toAssetUrl";
 
 const ParkingSpaceForm = ({ initialValues, onSubmit, submitting, submitLabel }) => {
   const [form] = Form.useForm();
@@ -33,7 +22,7 @@ const ParkingSpaceForm = ({ initialValues, onSubmit, submitting, submitLabel }) 
     setImagePreviews(
       (initialValues?.ParkingSpaceImages || []).map((image) => ({
         file: null,
-        preview: toImagePreview(image.img_path),
+        preview: toAssetUrl(image.img_path),
         existing: true,
       })),
     );

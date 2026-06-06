@@ -1,11 +1,11 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../database");
-const { hashPassword } = require("../utils/password");
+const { v4: uuidv4 } = require("uuid");
 
 const User = sequelize.define("User", {
   id: {
     type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
+    defaultValue: uuidv4,
     primaryKey: true,
     allowNull: false,
   },
@@ -33,7 +33,6 @@ const User = sequelize.define("User", {
   password: {
     type: DataTypes.STRING,
     allowNull: false,
-    defaultValue: hashPassword("password123"),
   },
   is_verified: {
     type: DataTypes.BOOLEAN,

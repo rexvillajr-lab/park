@@ -1,6 +1,12 @@
 const User = require("../models/User");
 const { comparePassword, hashPassword } = require("../utils/password");
 const sanitizeUser = require("../utils/sanitizeUser");
+const { v4: uuidv4 } = require("uuid");
+const {
+  clearAuthCookie,
+  setAuthCookie,
+  signAuthToken,
+} = require("../utils/authToken");
 
 const login = async (req, res) => {
   const { email, password } = req.body;
@@ -12,9 +18,11 @@ const login = async (req, res) => {
       },
     });
 
-    if (!user || !comparePassword(password, user.password)) {
+    if (!user || !(await comparePassword(password, user.password))) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
+
+    setAuthCookie(res, signAuthToken(user));
 
     return res.json({
       user: sanitizeUser(user),
@@ -30,7 +38,8 @@ const register = async (req, res) => {
   try {
     if (!first_name || !last_name || !phone_number || !email || !password) {
       return res.status(400).json({
-        error: "First name, last name, phone number, email, and password are required",
+        error:
+          "First name, last name, phone number, email, and password are required",
       });
     }
 
@@ -45,11 +54,12 @@ const register = async (req, res) => {
     }
 
     const user = await User.create({
+      id: uuidv4(),
       first_name,
       last_name,
       phone_number,
       email,
-      password: hashPassword(password),
+      password: await hashPassword(password),
       user_type_id: 3,
       is_verified: false,
     });
@@ -62,7 +72,20 @@ const register = async (req, res) => {
   }
 };
 
+const getCurrentUser = async (req, res) => {
+  return res.json({
+    user: req.user,
+  });
+};
+
+const logout = async (_req, res) => {
+  clearAuthCookie(res);
+  return res.json({ message: "Logged out successfully" });
+};
+
 module.exports = {
   login,
   register,
+  getCurrentUser,
+  logout,
 };

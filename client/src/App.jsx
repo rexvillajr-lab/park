@@ -111,7 +111,12 @@ const AppShell = () => {
     <Routes>
       <Route
         path="/"
-        element={<Navigate to={getDefaultRouteByRole(currentUser.user_type_id)} replace />}
+        element={
+          <Navigate
+            to={getDefaultRouteByRole(currentUser.user_type_id)}
+            replace
+          />
+        }
       />
 
       <Route element={<ProtectedRoute allowRoles={[USER_TYPES.admin]} />}>
@@ -120,7 +125,11 @@ const AppShell = () => {
       </Route>
 
       <Route
-        element={<ProtectedRoute allowRoles={[USER_TYPES.provider, USER_TYPES.normal]} />}
+        element={
+          <ProtectedRoute
+            allowRoles={[USER_TYPES.provider, USER_TYPES.normal]}
+          />
+        }
       >
         <Route path="/find-parking-space" element={<ParkingFinderPage />} />
         <Route path="/booked-parkings" element={<BookedParkingsPage />} />
@@ -270,7 +279,9 @@ const AppRoutes = () => {
       <Route path="/register" element={<RegisterPage />} />
       <Route
         path="/*"
-        element={isAuthenticated ? <AppShell /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <AppShell /> : <Navigate to="/login" replace />
+        }
       />
     </Routes>
   );

@@ -9,7 +9,11 @@ import useAsyncList from "../../../hooks/useAsyncList";
 import { REQUEST_STATUS } from "../config/requestStatus";
 
 const RequestList = () => {
-  const { items: requests, loading, reload } = useAsyncList({
+  const {
+    items: requests,
+    loading,
+    reload,
+  } = useAsyncList({
     loadItems: getRequests,
     errorMessage: "Failed to fetch requests",
   });
@@ -17,9 +21,17 @@ const RequestList = () => {
   const handleStatusUpdate = async (id, status) => {
     try {
       await updateRequestStatus(id, status);
+      await updateRequestStatus(id, status);
+
       message.success(
         `Request marked as ${
-          status === REQUEST_STATUS.approved ? "Approved" : "Rejected"
+          status === REQUEST_STATUS.accepted
+            ? "accepted"
+            : status === REQUEST_STATUS.rejected
+              ? "rejected"
+              : status === REQUEST_STATUS.disabled
+                ? "disabled"
+                : "pending"
         }`,
       );
       reload();
@@ -31,7 +43,11 @@ const RequestList = () => {
 
   return (
     <PageSection title="Verification Requests">
-      <RequestTable data={requests} loading={loading} onUpdate={handleStatusUpdate} />
+      <RequestTable
+        data={requests}
+        loading={loading}
+        onUpdate={handleStatusUpdate}
+      />
     </PageSection>
   );
 };

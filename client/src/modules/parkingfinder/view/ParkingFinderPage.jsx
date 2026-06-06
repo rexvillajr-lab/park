@@ -19,18 +19,7 @@ import ParkingSpaceTable from "../../parkinglot/components/ParkingSpaceTable";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import { createParkingReservation } from "../controllers/parkingReservationService";
 import { useAuth } from "../../auth/AuthContext";
-
-const toImageUrl = (path) => {
-  if (!path) {
-    return path;
-  }
-
-  if (path.startsWith("http")) {
-    return path;
-  }
-
-  return `http://localhost:5000${path}`;
-};
+import toAssetUrl from "../../../utils/toAssetUrl";
 
 const ParkingFinderPage = () => {
   const [bookingForm] = Form.useForm();
@@ -196,7 +185,7 @@ const ParkingFinderPage = () => {
                 selectedParkingSpace.ParkingSpaceImages.map((image) => (
                   <Image
                     key={image.id}
-                    src={toImageUrl(image.img_path)}
+                    src={toAssetUrl(image.img_path)}
                     alt="Parking space"
                     width={180}
                     height={180}
